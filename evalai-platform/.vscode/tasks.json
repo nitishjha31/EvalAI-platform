@@ -1,0 +1,52 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "1. Setup: backend (venv + pip install)",
+      "type": "shell",
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "command": "python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt",
+      "windows": {
+        "options": { "cwd": "${workspaceFolder}/backend", "shell": { "executable": "cmd.exe", "args": ["/d", "/c"] } },
+        "command": "python -m venv .venv && .venv\\Scripts\\python -m pip install -r requirements.txt"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "2. Setup: frontend (npm install)",
+      "type": "shell",
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "command": "npm install",
+      "problemMatcher": []
+    },
+    {
+      "label": "Run: backend (FastAPI :8000)",
+      "type": "shell",
+      "isBackground": true,
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "command": ".venv/bin/python -m uvicorn app.main:app --reload --port 8000",
+      "windows": {
+        "options": { "cwd": "${workspaceFolder}/backend", "shell": { "executable": "cmd.exe", "args": ["/d", "/c"] } },
+        "command": ".venv\\Scripts\\python -m uvicorn app.main:app --reload --port 8000"
+      },
+      "presentation": { "panel": "dedicated", "group": "evalai" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Run: frontend (Vite :5173)",
+      "type": "shell",
+      "isBackground": true,
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "command": "npm run dev",
+      "presentation": { "panel": "dedicated", "group": "evalai" },
+      "problemMatcher": []
+    },
+    {
+      "label": "3. Run: EvalAI (backend + frontend)",
+      "dependsOn": ["Run: backend (FastAPI :8000)", "Run: frontend (Vite :5173)"],
+      "dependsOrder": "parallel",
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true }
+    }
+  ]
+}
