@@ -1,0 +1,15 @@
+FROM node:20-slim AS web
+WORKDIR /web
+COPY evalai-platform/frontend/package*.json ./
+RUN npm install
+COPY evalai-platform/frontend/ ./
+RUN npm run build
+
+FROM python:3.12-slim
+WORKDIR /app
+COPY evalai-platform/backend/requirements.txt backend/
+RUN pip install --no-cache-dir -r backend/requirements.txt
+COPY evalai-platform/backend/ backend/
+COPY --from=web /web/dist frontend/dist
+WORKDIR /app/backend
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
